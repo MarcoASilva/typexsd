@@ -92,7 +92,7 @@ describe("choices", () => {
         `);
 	});
 
-	it('adds an empty alternative for choice minOccurs="0" (known issue #001)', () => {
+	it('adds an empty alternative for choice minOccurs="0"', () => {
 		const out = ts(
 			`<xs:complexType name="t"><xs:choice minOccurs="0">${el("a")}${el(
 				"b",

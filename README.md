@@ -107,7 +107,12 @@ const price = { hauptmietzinsust: 123, hauptmietzinsnetto: 777 };
 
 When an attribute and an element (or the text) would end up with the same
 property name, the interpreter picks a unique one (`name_attribute`,
-`name_text`) and reports it in `getContentView(type).collisions`.
+`name_text`). Attribute and element collisions are reported in
+`getContentView(type).collisions`.
+
+When a type with text is used by several element names, its interface has no
+text property; the generated types attach it where the type is used
+(`first: Tag & { first: string }`).
 
 ## build
 
