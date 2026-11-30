@@ -9,7 +9,9 @@ examples in `examples/`.
 - `npm test` - unit tests (`tests/**/*.spec.ts`)
 - `npm run test:e2e` - end-to-end contract (`e2e/**/*.spec.ts`); needs a JDK for XSD validation
 - `npm run typecheck` - typecheck `src/`, `tests/`, `e2e/` and `examples/`
-- `npm run check` - biome lint and format
+- `npm run check` - biome lint and format (applies safe fixes only). Avoid
+  `--unsafe`: its `noNonNullAssertion` fix rewrites `x!` to `x?.`, which
+  changes types and can break `npm run typecheck`
 
 Run `npm test`, `npm run test:e2e` and `npm run typecheck` before finishing a change.
 

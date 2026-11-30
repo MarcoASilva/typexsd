@@ -44,12 +44,12 @@ typexsd generate <schema.xsd> [options]
 The same thing from code:
 
 ```typescript
-import { writeFileSync } from 'fs';
-import { generateTypes, generateZod, loadSchema } from 'typexsd';
+import { writeFileSync } from "fs";
+import { generateTypes, generateZod, loadSchema } from "typexsd";
 
-const schema = await loadSchema('path/to/schema.xsd'); // fetches http(s) includes
-writeFileSync('interfaces.ts', generateTypes(schema, { docs: true }));
-writeFileSync('schemas.ts', generateZod(schema)); // optional; peer-depends on zod
+const schema = await loadSchema("path/to/schema.xsd"); // fetches http(s) includes
+writeFileSync("interfaces.ts", generateTypes(schema, { docs: true }));
+writeFileSync("schemas.ts", generateZod(schema)); // optional; peer-depends on zod
 ```
 
 Pass `--zod schemas.ts` to emit a second file whose exports (`FooSchema`, …)
@@ -62,29 +62,29 @@ types, which only document those facets in TSDoc).
 
 The XSD rules decide the shape of the types:
 
-| XSD                                                   | TypeScript                                                                                   |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `minOccurs="0"`                                       | optional property                                                                            |
-| `maxOccurs` greater than 1 (own, or inherited)        | array; `@minItems`/`@maxItems` in the TSDoc                                                  |
-| `sequence` / `all`                                    | members of the same object                                                                   |
-| `choice`                                              | union of the branches; `minOccurs="0"` adds an empty alternative                             |
-| several or nested `choice`s                           | intersection of unions (no combinatorial explosion)                                          |
-| repeating `choice`                                    | every member becomes an optional array                                                       |
-| `group` / `attributeGroup` references                 | expanded where they are used                                                                 |
-| `use="required"` / `optional` / `prohibited`          | required / optional / left out                                                               |
-| `enumeration`                                         | union of literals (numbers and booleans stay numbers and booleans)                           |
-| `pattern`, `min/maxLength`, `min/maxInclusive`, ...   | TSDoc tags (`@pattern`, `@maxLength`, `@minimum`, ...)                                       |
-| named `simpleType`                                    | exported `type` alias                                                                        |
-| `list` / `union`                                      | array / union                                                                                |
-| `extension` of a complex type                         | `interface Derived extends Base` (an intersection when the base has choices)                 |
-| `restriction` of a complex type                       | standalone type (the content may be narrowed)                                                |
-| `nillable="true"`                                     | `T \| null`                                                                                  |
-| `fixed`                                               | literal type                                                                                 |
-| `default`                                             | `@default` in the TSDoc                                                                      |
-| substitution groups                                   | the head's alternatives (`circle`, `square`, ...); abstract heads cannot be used             |
-| `any` / `anyAttribute`                                | `[key: string]: unknown`                                                                     |
-| `xs:anyType`                                          | `unknown`                                                                                    |
-| `annotation` / `documentation`                        | TSDoc comments                                                                               |
+| XSD                                                 | TypeScript                                                                       |
+| --------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `minOccurs="0"`                                     | optional property                                                                |
+| `maxOccurs` greater than 1 (own, or inherited)      | array; `@minItems`/`@maxItems` in the TSDoc                                      |
+| `sequence` / `all`                                  | members of the same object                                                       |
+| `choice`                                            | union of the branches; `minOccurs="0"` adds an empty alternative                 |
+| several or nested `choice`s                         | intersection of unions (no combinatorial explosion)                              |
+| repeating `choice`                                  | every member becomes an optional array                                           |
+| `group` / `attributeGroup` references               | expanded where they are used                                                     |
+| `use="required"` / `optional` / `prohibited`        | required / optional / left out                                                   |
+| `enumeration`                                       | union of literals (numbers and booleans stay numbers and booleans)               |
+| `pattern`, `min/maxLength`, `min/maxInclusive`, ... | TSDoc tags (`@pattern`, `@maxLength`, `@minimum`, ...)                           |
+| named `simpleType`                                  | exported `type` alias                                                            |
+| `list` / `union`                                    | array / union                                                                    |
+| `extension` of a complex type                       | `interface Derived extends Base` (an intersection when the base has choices)     |
+| `restriction` of a complex type                     | standalone type (the content may be narrowed)                                    |
+| `nillable="true"`                                   | `T \| null`                                                                      |
+| `fixed`                                             | literal type                                                                     |
+| `default`                                           | `@default` in the TSDoc                                                          |
+| substitution groups                                 | the head's alternatives (`circle`, `square`, ...); abstract heads cannot be used |
+| `any` / `anyAttribute`                              | `[key: string]: unknown`                                                         |
+| `xs:anyType`                                        | `unknown`                                                                        |
+| `annotation` / `documentation`                      | TSDoc comments                                                                   |
 
 Built-in datatypes map as follows: numeric types (`decimal`, `integer`, `int`,
 `long`, `float`, `double`, ...) to `number`, `boolean` to `boolean`, binary
@@ -112,19 +112,19 @@ property name, the interpreter picks a unique one (`name_attribute`,
 ## build
 
 ```typescript
-import { createBuilder } from 'typexsd';
-import type { Schema } from './interfaces';
+import { createBuilder } from "typexsd";
+import type { Schema } from "./interfaces";
 
 const data: Schema = {
-    foo: {
-        // fill in foo's props with type safety...
-        bar: 'bar',
-    },
+	foo: {
+		// fill in foo's props with type safety...
+		bar: "bar",
+	},
 };
 
-const build = createBuilder('path/to/schema.xsd');
+const build = createBuilder("path/to/schema.xsd");
 
-const xml: string = build(data, 'foo');
+const xml: string = build(data, "foo");
 ```
 
 The builder writes elements in the order of the schema (not the order of your
@@ -139,13 +139,13 @@ re-indented.
 ## parse
 
 ```typescript
-import { readFileSync } from 'fs';
-import { createParser } from 'typexsd';
-import type { Foo } from './interfaces';
+import { readFileSync } from "fs";
+import { createParser } from "typexsd";
+import type { Foo } from "./interfaces";
 
-const xml = readFileSync('path/to/file.xml', 'utf8');
+const xml = readFileSync("path/to/file.xml", "utf8");
 
-const parse = createParser<Foo>('path/to/schema.xsd');
+const parse = createParser<Foo>("path/to/schema.xsd");
 
 const foo: Foo = parse(xml);
 ```
@@ -168,7 +168,7 @@ Without a schema it does a loose parse: attributes and children become
 properties, repeated elements become arrays, numbers and booleans are coerced.
 
 ```typescript
-import { createParser } from 'typexsd';
+import { createParser } from "typexsd";
 
 const parse = createParser();
 const foo: Record<string, any> = parse(xml);
@@ -183,9 +183,9 @@ you need one.
 ## the schema interpreter
 
 ```typescript
-import { loadSchemaSync, formatDiagnostic } from 'typexsd';
+import { loadSchemaSync, formatDiagnostic } from "typexsd";
 
-const schema = loadSchemaSync('path/to/schema.xsd');
+const schema = loadSchemaSync("path/to/schema.xsd");
 
 for (const d of schema.diagnostics) console.warn(formatDiagnostic(d));
 schema.elements; // global element declarations, fully resolved
@@ -225,9 +225,9 @@ to the including schema. `http(s)` locations need the async `loadSchema`; for
 offline use map them to local files:
 
 ```typescript
-loadSchemaSync('main.xsd', {
-    urlMap: { 'http://example.com/schemas/base.xsd': './schemas/base.xsd' },
-    // or: localFallback: true  (same file name next to the including schema)
+loadSchemaSync("main.xsd", {
+	urlMap: { "http://example.com/schemas/base.xsd": "./schemas/base.xsd" },
+	// or: localFallback: true  (same file name next to the including schema)
 });
 ```
 

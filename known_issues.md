@@ -17,8 +17,8 @@ E.g:
 ```typescript
 // element "Data" (type string, attrs: ["category" (type string)])
 interface Data {
-    category: string;
-    data: string;
+	category: string;
+	data: string;
 }
 ```
 
@@ -34,16 +34,16 @@ E.g:
 
 ```typescript
 const data = {
-    _attributes: {
-        category: 'comment',
-    },
-    _text: 'A comment',
+	_attributes: {
+		category: "comment",
+	},
+	_text: "A comment",
 };
 
 // becomes
 const data = {
-    category: 'comment',
-    data: 'A comment',
+	category: "comment",
+	data: "A comment",
 };
 ```
 
