@@ -15,6 +15,42 @@ The e2e suite validates XML with
 which compiles and runs a small Java helper, so it needs a JDK (`javac` and
 `java`) on the `PATH` or at `JAVA_HOME`.
 
+Developing needs Node 22.12 or newer (vitest's minimum), while the published
+package supports Node 18 and newer.
+
+## CI checks
+
+Changes land on `main` only through a pull request, and only once every check
+below has passed on a branch that is up to date with `main`. A repository
+ruleset enforces this for everyone, admins included; force pushes to and
+deletion of `main` are blocked too.
+
+| check                                | workflow             | what it runs                                       |
+| ------------------------------------ | -------------------- | -------------------------------------------------- |
+| `lint and format`                    | `ci.yml`             | `npm run check:ci` (biome, read-only)              |
+| `typecheck`                          | `ci.yml`             | `npm run typecheck`                                |
+| `unit tests (node N)`, N = 22, 24    | `ci.yml`             | `npm test`                                         |
+| `build and pack`                     | `ci.yml`             | `npm run build`, `npm pack`                        |
+| `package smoke test (node N)`, 18-24 | `ci.yml`             | `.github/scripts/smoke-package.mjs` on the tarball |
+| `e2e`                                | `ci.yml`             | `npm run test:e2e` with a JDK                      |
+| `contract-guard`                     | `contract-guard.yml` | `.github/scripts/check-e2e-justification.mjs`      |
+
+The ruleset requires these checks by job name. When you rename, add or remove a
+job (or change a Node matrix), update the required checks in the repository
+settings (Settings, Rules, Rulesets) in step; a required check that no longer
+exists stays pending and blocks every pull request.
+
+The smoke test installs the tarball into an empty project and uses it like a
+user would: it runs the `typexsd` CLI, compiles a TypeScript consumer against
+the published declarations, and round-trips an object through the builder and
+the parser. It catches files missing from the package and code that does not run
+on older Node versions. Run it locally with:
+
+```sh
+npm run build && npm pack --pack-destination /tmp
+node .github/scripts/smoke-package.mjs /tmp/typexsd-*.tgz
+```
+
 Before committing, review your diff and update any doc it makes outdated, in the
 same commit: `README.md` (and its "upgrading" section for breaking changes),
 `known_issues.md`, this file, and `AGENTS.md`.

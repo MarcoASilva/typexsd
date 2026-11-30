@@ -1,0 +1,109 @@
+name: ci
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    lint:
+        name: lint and format
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm run check:ci
+
+    typecheck:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm run typecheck
+
+    # vitest needs Node 22.12+; older Node versions are covered by `smoke`.
+    test:
+        name: unit tests (node ${{ matrix.node }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                node: [22, 24]
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ matrix.node }}
+                  cache: npm
+            - run: npm ci
+            - run: npm test
+
+    # The behaviour contract; see CONTRIBUTING.md. XSD validation needs a JDK.
+    e2e:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+            - uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: 21
+            - run: npm ci
+            - run: npm run test:e2e
+
+    package:
+        name: build and pack
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm run build
+            - run: npm pack --pack-destination "$RUNNER_TEMP/package"
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: package
+                  path: ${{ runner.temp }}/package/*.tgz
+                  if-no-files-found: error
+                  retention-days: 7
+
+    # Every Node version the README and `engines` promise.
+    smoke:
+        name: package smoke test (node ${{ matrix.node }})
+        needs: package
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                node: [18, 20, 22, 24]
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ matrix.node }}
+            - uses: actions/download-artifact@v4
+              with:
+                  name: package
+                  path: ${{ runner.temp }}/package
+            - run: node .github/scripts/smoke-package.mjs "$RUNNER_TEMP"/package/*.tgz

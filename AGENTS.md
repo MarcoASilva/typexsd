@@ -15,6 +15,14 @@ examples in `examples/`.
 
 Run `npm test`, `npm run test:e2e` and `npm run typecheck` before finishing a change.
 
+CI (`.github/workflows/`) also runs `npm run check:ci` and a smoke test of the
+packed tarball on Node 18 to 24; `CONTRIBUTING.md` lists every check. A GitHub
+ruleset requires all of them, by job name, before anything merges into `main`:
+renaming a CI job or changing a Node matrix needs the same change in the
+ruleset, or every PR stays blocked on a check that never reports. The dev
+tooling needs Node 22.12+ (vitest), but the published package promises Node 18+
+(`engines`, README), so library code in `src/` must not use newer Node APIs.
+
 ## The e2e suite is the behaviour contract
 
 `e2e/` guards the observable behaviour of the public API: XSD in, types out,

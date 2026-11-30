@@ -1,7 +1,7 @@
 name: contract-guard
 
-# Separate from e2e.yml: it also reruns when the PR description is edited,
-# which must not replace an e2e result for the same commit.
+# Separate from ci.yml: it also reruns when the PR description is edited,
+# which must not rerun the test jobs or replace their results.
 on:
     pull_request:
         types: [opened, edited, synchronize, reopened]
