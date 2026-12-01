@@ -23,6 +23,10 @@ ruleset, or every PR stays blocked on a check that never reports. The dev
 tooling needs Node 22.12+ (vitest), but the published package promises Node 18+
 (`engines`, README), so library code in `src/` must not use newer Node APIs.
 
+Do not bump the version in feature work: releases are their own PR, then a
+GitHub release publishes to npm through `release.yml` (see "Releasing" in
+`CONTRIBUTING.md`).
+
 ## The e2e suite is the behaviour contract
 
 `e2e/` guards the observable behaviour of the public API: XSD in, types out,
