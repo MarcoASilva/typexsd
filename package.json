@@ -8,6 +8,10 @@
 		"typexsd": "build/cli.js"
 	},
 	"readme": "README.md",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/MarcoASilva/typexsd.git"
+	},
 	"files": [
 		"build"
 	],

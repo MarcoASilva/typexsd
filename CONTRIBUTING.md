@@ -104,3 +104,26 @@ node build/cli.js generate e2e/fixtures/openimmo-1.2.7b/schema.xsd \
 
 Then update `document.ts` and `document.xml` so that building the object still
 produces the XML byte for byte, and parsing the XML still produces the object.
+
+## Releasing
+
+Feature PRs do not change the version; a release does.
+
+1. In a PR, set the version with
+   `npm version <x.y.z> --no-git-tag-version`, which updates `package.json` and
+   `package-lock.json`. A major version needs its migration notes in the
+   README "upgrading" section.
+2. Once it is merged, publish a GitHub release from `main` with the tag
+   `v<x.y.z>`.
+
+Publishing the release runs `.github/workflows/release.yml`. It checks that the
+tag matches the `package.json` version and points to a commit on `main`, builds
+and packs the package, runs the smoke test on the tarball, and publishes that
+same tarball to npm with provenance. A pre-release version such as
+`1.1.0-rc.0` goes to the `next` dist-tag; any other version goes to `latest`.
+
+The workflow authenticates with npm
+[trusted publishing](https://docs.npmjs.com/trusted-publishers), so the
+repository holds no npm token. The trusted publisher is configured on npmjs.com
+(package settings) for this repository and the `release.yml` workflow; renaming
+the workflow file breaks publishing until that setting is updated.

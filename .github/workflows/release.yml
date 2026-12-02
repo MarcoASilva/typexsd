@@ -1,0 +1,52 @@
+name: release
+
+on:
+    release:
+        types: [published]
+
+permissions:
+    contents: read
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            # npm trusted publishing (OIDC) and provenance
+            id-token: write
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+            # Trusted publishing needs npm 11.5.1+, which Node 24 ships.
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: npm
+                  registry-url: https://registry.npmjs.org
+            - name: Check the tag and the commit
+              env:
+                  TAG: ${{ github.event.release.tag_name }}
+              run: |
+                  version=$(node -p "require('./package.json').version")
+                  if [ "$TAG" != "v$version" ]; then
+                      echo "::error::Release tag $TAG does not match package.json version $version (expected v$version)."
+                      exit 1
+                  fi
+                  # Only commits on main went through the required PR checks.
+                  if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+                      echo "::error::$TAG points to a commit that is not on main."
+                      exit 1
+                  fi
+                  case "$version" in
+                      *-*) echo "DIST_TAG=next" >> "$GITHUB_ENV" ;;
+                      *) echo "DIST_TAG=latest" >> "$GITHUB_ENV" ;;
+                  esac
+            - run: npm ci
+            - run: npm run build
+            - run: |
+                  mkdir -p "$RUNNER_TEMP/package"
+                  npm pack --pack-destination "$RUNNER_TEMP/package"
+            - run: node .github/scripts/smoke-package.mjs "$RUNNER_TEMP"/package/*.tgz
+            - name: Publish the tested tarball
+              run: npm publish "$RUNNER_TEMP"/package/*.tgz --tag "$DIST_TAG" --provenance --access public
